@@ -11,15 +11,22 @@ class BukuController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        // menampilkan data
-        // cara 1  query builder
-        // $dataBuku = DB::table('table_buku')->get();
-        // dd($dataBuku);
+        $search = $request->keyword;
+        $perPage = $request->perPage ?? 5;
 
-        // cara 2 pakai model ORM
-        $dataBuku = Buku::orderBy('id', 'desc')->get();
+        $dataBuku = Buku::when($search, function ($query, $search) {
+            return $query->where('judul', 'like', "%{$search}%")
+                ->orWhere('penulis', 'like', "%{$search}%");
+                // ->orWhere('tahun_terbit', 'like', "%{$search}%");
+        })
+        ->orderBy('id', 'desc')
+        ->paginate($perPage)
+        ->withQueryString();
+        // ->get();
+
+        // dd($request->keyword);
 
         return view('pages.buku.daftar-buku', compact('dataBuku'));
     }
@@ -129,6 +136,7 @@ class BukuController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        Buku::destroy($id);
+        return redirect()->route('buku.index')->with('success', 'Buku berhasil dihapus');
     }
 }

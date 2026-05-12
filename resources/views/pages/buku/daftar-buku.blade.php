@@ -1,7 +1,7 @@
 @extends('layouts.template')
 
 @section('content')
-    <div class="container mt-3">
+    <div class="container-fluid container mt-3">
         <h1>Halaman Buku</h1>
         @if (session('success'))
             <div class="alert alert-success" role="alert">
@@ -11,17 +11,23 @@
     </div>
     <div class="card">
         <div class="card-body">
-            <div class="card-header mb-3">
-                <h5>Halaman ini menampilkan daftar buku kami</h5>
-            </div>
-
-            <div class="mb-3">
+            <div class="input-group mb-3 d-flex justify-content-between align-items-center">
                 <a href="{{ route('form-create') }}" class="btn btn-primary">Tambah Data</a>
+                <form class="d-flex align-items-center">
+                    <select class="d-flex align-items-center" name="perPage" onchange="this.form.submit()">
+                        <option value="5" {{ request('perPage') == 5 ? 'selected' : '' }}>5</option>
+                        <option value="10" {{ request('perPage') == 10 ? 'selected' : '' }}>10</option>
+                        <option value="15" {{ request('perPage') == 15 ? 'selected' : '' }}>15</option>
+                        <option value="20" {{ request('perPage') == 20 ? 'selected' : '' }}>20</option>
+                    </select>
+                    <div class="input-group mb-3">
+                        <input name="keyword" type="text" class="form-control" placeholder="Cari data..">
+                        <button type="submit" class="btn btn-success">Cari</button>
+                    </div>
+                </form>
             </div>
 
         </div>
-
-
     </div>
     <table class="table">
         <thead>
@@ -36,24 +42,35 @@
             </tr>
         </thead>
         <tbody>
-            @foreach ($dataBuku as $buku)
+            @forelse ($dataBuku as $index => $buku)
                 <tr>
-                    <th scope="row">{{ $loop->iteration }}</th>
+                    <th scope="row">{{ $dataBuku->firstItem() + $index }}</th>
                     <td>{{ $buku->judul }}</td>
                     <td>{{ $buku->penulis }}</td>
                     <td>{{ $buku->tahun_terbit }}</td>
                     <td>{{ $buku->harga }}</td>
                     <td>{{ $buku->stok }}</td>
                     <td>
-                        <button type="button" class="btn btn-danger">Hapus</button>
+                        <form action="{{ route('delete-buku', ['id' => $buku->id]) }}" method="POST"
+                            style="display: inline;">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-danger"
+                                onclick="return confirm('Apakah Anda yakin ingin menghapus buku ini?')">Hapus</button>
+                        </form>
                         <a href="{{ route('edit-buku', ['id' => $buku->id]) }}" class="btn btn-warning">Edit</a>
                         <a href="{{ route('detail-buku', ['id' => $buku->id]) }}" class="btn btn-info">Detail</a>
                     </td>
                 </tr>
-            @endforeach
+            @empty
+                <tr>
+                    <td colspan="6" class="text-center ">Data tidak ditemukan</td>
+                </tr>
+            @endforelse
 
         </tbody>
     </table>
+    {{ $dataBuku->links() }}
     </div>
     </div>
 @endsection

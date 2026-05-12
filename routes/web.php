@@ -38,6 +38,9 @@ Route::get('/show/{id}/detail-buku', [BukuController::class, 'show'])->name('det
 Route::get('/edit/{id}/form-buku', [BukuController::class, 'edit'])->name('edit-buku');
 Route::put('/update/{id}/update-buku', [BukuController::class, 'update'])->name('update-buku');
 
+
+// DELETE DATA
+Route::delete('/destroy/{id}/delete-buku', [BukuController::class, 'destroy'])->name('delete-buku');
 /*
 |--------------------------------------------------------------------------
 | Web Routes
